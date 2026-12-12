@@ -25,6 +25,8 @@ jobs:
           uname -a
           gcc --version | head -n 1
           make --version | head -n 1
+      - name: Prepare output directories
+        run: mkdir -p Initialization_Intrinsics/{bin,obj} Arithmetic_Intrinsics/{bin,obj} Permuting_and_Shuffling/{bin,obj}
       - name: Build
         run: make -j4
       - name: Verify binaries
@@ -45,6 +47,8 @@ jobs:
           uname -a
           cc --version | head -n 1
           make --version | head -n 1
+      - name: Prepare output directories
+        run: mkdir -p Initialization_Intrinsics/{bin,obj} Arithmetic_Intrinsics/{bin,obj} Permuting_and_Shuffling/{bin,obj}
       - name: Build
         run: make -j4
       - name: Verify binaries
@@ -72,6 +76,9 @@ jobs:
           uname -a
           gcc --version | head -n 1
           make --version | head -n 1
+      - name: Prepare output directories
+        shell: msys2 {0}
+        run: mkdir -p Initialization_Intrinsics/{bin,obj} Arithmetic_Intrinsics/{bin,obj} Permuting_and_Shuffling/{bin,obj}
       - name: Build
         shell: msys2 {0}
         run: make -j4
