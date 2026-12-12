@@ -1,0 +1,1 @@
+add_module_examples(Initialization_Intrinsics)

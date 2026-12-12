@@ -1,0 +1,1 @@
+add_module_examples(Permuting_and_Shuffling)

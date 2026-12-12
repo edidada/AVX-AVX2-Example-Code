@@ -1,0 +1,129 @@
+name: CMake
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: CMake (ubuntu, gcc)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: |
+          uname -m
+          cmake --version | head -n 1
+          gcc --version | head -n 1
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Verify binaries
+        run: |
+          count=$(find build/bin -maxdepth 1 -type f | wc -l)
+          echo "built binaries: $count"
+          ls -1 build/bin | sort
+          test "$count" -eq 35
+      - name: Run examples
+        run: |
+          fail=0
+          for exe in build/bin/*; do
+            if "$exe" > /dev/null 2>&1; then
+              echo "ok   $(basename "$exe")"
+            else
+              echo "FAIL $(basename "$exe")"
+              fail=1
+            fi
+          done
+          test "$fail" -eq 0
+
+  macos:
+    name: CMake (macos x86_64, clang)
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: |
+          uname -m
+          cmake --version | head -n 1
+          cc --version | head -n 1
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Verify binaries
+        run: |
+          count=$(find build/bin -maxdepth 1 -type f | wc -l)
+          echo "built binaries: $count"
+          ls -1 build/bin | sort
+          test "$count" -eq 35
+      - name: Run examples
+        run: |
+          fail=0
+          for exe in build/bin/*; do
+            if "$exe" > /dev/null 2>&1; then
+              echo "ok   $(basename "$exe")"
+            else
+              echo "FAIL $(basename "$exe")"
+              fail=1
+            fi
+          done
+          test "$fail" -eq 0
+
+  windows:
+    name: CMake (windows, mingw-w64)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up MSYS2 / MinGW-w64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc cmake make
+      - name: Show toolchain
+        shell: msys2 {0}
+        run: |
+          echo "MSYSTEM=$MSYSTEM"
+          which gcc cmake make
+          cmake --version | head -n 1
+          gcc --version | head -n 1
+      - name: Configure
+        shell: msys2 {0}
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        shell: msys2 {0}
+        run: cmake --build build --parallel
+      - name: Verify binaries
+        shell: msys2 {0}
+        run: |
+          count=$(find build/bin -maxdepth 1 -type f | wc -l)
+          echo "built binaries: $count"
+          ls -1 build/bin | sort
+          test "$count" -eq 35
+      - name: Run examples
+        shell: msys2 {0}
+        run: |
+          fail=0
+          for exe in build/bin/*; do
+            if "$exe" > /dev/null 2>&1; then
+              echo "ok   $(basename "$exe")"
+            else
+              echo "FAIL $(basename "$exe")"
+              fail=1
+            fi
+          done
+          test "$fail" -eq 0
