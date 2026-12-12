@@ -14,46 +14,69 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+  linux:
+    name: Build (ubuntu, gcc)
+    runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            shell: bash
-          - os: macos-15-intel
-            shell: bash
-          - os: windows-latest
-            shell: msys2 {0}
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: |
+          uname -a
+          gcc --version | head -n 1
+          make --version | head -n 1
+      - name: Build
+        run: make -j4
+      - name: Verify binaries
+        run: |
+          count=$(find . -type f -path "*/bin/*" | wc -l)
+          echo "built binaries: $count"
+          find . -type f -path "*/bin/*" | sort
+          test "$count" -ge 34
 
-      - name: Set up MSYS2 / MinGW-w64 (Windows)
-        if: runner.os == 'Windows'
+  macos:
+    name: Build (macos x86_64, clang)
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show toolchain
+        run: |
+          uname -a
+          cc --version | head -n 1
+          make --version | head -n 1
+      - name: Build
+        run: make -j4
+      - name: Verify binaries
+        run: |
+          count=$(find . -type f -path "*/bin/*" | wc -l)
+          echo "built binaries: $count"
+          find . -type f -path "*/bin/*" | sort
+          test "$count" -ge 34
+
+  windows:
+    name: Build (windows, mingw-w64)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up MSYS2 / MinGW-w64
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
           update: false
           install: mingw-w64-x86_64-gcc make
-
       - name: Show toolchain
-        shell: ${{ matrix.shell }}
+        shell: msys2 {0}
         run: |
           uname -a
           gcc --version | head -n 1
           make --version | head -n 1
-
       - name: Build
-        shell: ${{ matrix.shell }}
+        shell: msys2 {0}
         run: make -j4
-
       - name: Verify binaries
-        shell: ${{ matrix.shell }}
+        shell: msys2 {0}
         run: |
           count=$(find . -type f -path "*/bin/*" | wc -l)
           echo "built binaries: $count"
