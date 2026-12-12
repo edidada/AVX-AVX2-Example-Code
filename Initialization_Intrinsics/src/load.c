@@ -7,6 +7,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#if defined(_WIN32)
+/* MinGW-w64 and the MSVC CRT do not provide C11 aligned_alloc. */
+#include <malloc.h>
+#define aligned_alloc(alignment, size) _aligned_malloc((size), (alignment))
+#endif
+
 int main(int argc, char const *argv[]) {
     
     // Single-precision
