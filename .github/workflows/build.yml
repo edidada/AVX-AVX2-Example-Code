@@ -74,6 +74,9 @@ jobs:
         shell: msys2 {0}
         run: |
           uname -a
+          echo "MSYSTEM=$MSYSTEM"
+          which gcc
+          gcc -dumpmachine
           gcc --version | head -n 1
           make --version | head -n 1
       - name: Prepare output directories
